@@ -12,3 +12,8 @@ createRoot(root).render(
     <RouterProvider router={getRouter()} />
   </StrictMode>,
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js")
+    .catch(() => console.warn("Offline installation unavailable"));
+}

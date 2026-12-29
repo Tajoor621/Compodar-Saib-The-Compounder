@@ -181,7 +181,7 @@ export function assessDesk(input: {
     complaint: input.complaint,
     ageBand: input.ageBand,
     forWhom: input.child ? "child" : "self",
-    pregnant: input.sex === "female" ? input.pregnant : "na",
+    pregnant: input.sex === "male" ? "na" : input.pregnant,
     cluster: {
       fever: flags.fever ? "yes" : "no",
       spread: flags.spread ? "yes" : "no",

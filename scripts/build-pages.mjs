@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAGES_BASE, PAGES_ROUTES } from "./pages-base.mjs";
@@ -45,13 +46,20 @@ writeFileSync(
       display: "standalone",
       background_color: "#f3efe6",
       theme_color: "#1B5E4F",
-      icons: [
-        {
-          src: `${PAGES_BASE}__grok/icon-180.png`,
-          sizes: "180x180",
-          type: "image/png",
-        },
-      ],
+      lang: "en",
+      dir: "auto",
+      description: "English and Urdu symptom interviews, medicine reference and emergency contacts.",
+      categories: ["medical", "health"],
+      shortcuts: ["desks", "pharmacy", "intake"].map(route => ({
+        name: {desks:"Specialist desks", pharmacy:"Pharmacy", intake:"Safety check"}[route],
+        url: PAGES_BASE + route + "/",
+      })),
+      icons: [180,192,512,"maskable"].map(id => ({
+        src: PAGES_BASE + "icons/" + id + ".png",
+        sizes: id === "maskable" ? "512x512" : id+"x"+id,
+        type: "image/png",
+        purpose: id === "maskable" ? "maskable" : "any",
+      })),
     },
     null,
     2,
@@ -78,10 +86,20 @@ cpSync(join(outDir, "favicon.svg"), join(root, "favicon.svg"));
 rmSync(join(root, "assets"), { recursive: true, force: true });
 cpSync(join(outDir, "assets"), join(root, "assets"), { recursive: true });
 mkdirSync(join(root, "__grok"), { recursive: true });
-cpSync(join(outDir, "__grok/icon-180.png"), join(root, "__grok/icon-180.png"));
+cpSync(join(outDir, "icons/180.png"), join(outDir, "__grok/icon-180.png"));
+cpSync(join(outDir, "icons/180.png"), join(root, "__grok/icon-180.png"));
 for (const route of PAGES_ROUTES) {
   const dir = join(root, route);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), html);
 }
 console.log(`GitHub Pages site written to ${outDir} and the repository root`);
+
+const files = ["index.html", "favicon.svg", "manifest.webmanifest",
+  ...["assets","icons"].flatMap(dir => readdirSync(join(outDir, dir)).sort().map(name => dir+"/"+name))];
+const hash = createHash("sha256");
+for (const file of files) hash.update(file).update(readFileSync(join(outDir,file)));
+const worker = readFileSync(join(root,"scripts/pages-worker.js"),"utf8").replace("ROUTES", PAGES_ROUTES.join("|"));
+const version = hash.update(worker).digest("hex").slice(0,16);
+writeFileSync(join(outDir,"sw.js"), `const VERSION="${version}", FILES=${JSON.stringify(files)};\n` + worker);
+for (const entry of ["icons","sw.js"]) cpSync(join(outDir,entry),join(root,entry),{recursive:true});

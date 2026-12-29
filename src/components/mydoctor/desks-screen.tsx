@@ -1,3 +1,4 @@
+import { EmergencyHelp, deskPrompt } from "./rural";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/mydoctor/copy";
@@ -76,6 +77,10 @@ export function DesksScreen() {
   const [cursor, setCursor] = useState(0);
   const [openReport, setOpenReport] = useState<string | null>(null);
   const saved = useRef(false);
+  const stepHeading = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    stepHeading.current?.focus();
+  }, [cursor, started]);
 
   useEffect(() => {
     setProfiles(loadProfiles());
@@ -83,7 +88,10 @@ export function DesksScreen() {
     setReady(true);
   }, []);
 
-  const profile = profiles.find((item) => item.id === profileId) ?? null;
+  const [guest,setGuest] = useState<DeskProfile|null>(null);
+  const [temporary,setTemporary] = useState<DeskReport|null>(null);
+  const ur = lang==="ur";
+  const profile = guest ?? profiles.find((item) => item.id === profileId) ?? null;
   const active = steps[cursor];
   const questionDesk = useMemo(() => {
     if (!started || !profile) return started;
@@ -157,7 +165,7 @@ export function DesksScreen() {
     const child = profile.relation === "child" || profile.ageBand === "0-28d" || profile.ageBand === "1m-5y" || profile.ageBand === "6-15";
     const target = started === "gp" ? suggestDesk(complaint, profile.ageBand, child).desk : started;
     const followSteps: Step[] = followFor(target).map((question) => ({ kind: "follow", id: question.id }));
-    const pregnantStep: Step[] = profile.sex === "female" && profile.ageBand === "16-64" ? [{ kind: "pregnant" }] : [];
+    const pregnantStep: Step[] = profile.sex !== "male" && profile.ageBand === "16-64" ? [{ kind: "pregnant" }] : [];
     const next: Step[] = [
       { kind: "complaint" },
       ...DANGER_ORDER.map((key) => ({ kind: "danger" as const, key })),
@@ -165,6 +173,8 @@ export function DesksScreen() {
       ...followSteps,
       { kind: "report" },
     ];
+    setFollow({});
+    setDanger({});
     setSteps(next);
     setCursor(1);
   }
@@ -196,7 +206,8 @@ export function DesksScreen() {
       danger: nextDanger,
       result,
     };
-    persistReports([report, ...reports]);
+    if (guest) setTemporary(report);
+    else persistReports([report, ...reports]);
     setOpenReport(report.id);
     setSteps([{ kind: "report" }]);
     setCursor(0);
@@ -215,7 +226,7 @@ export function DesksScreen() {
     return <h1 className="text-3xl font-semibold">{lang === "ur" ? "ماہر ڈیسک" : "Specialist desks"}</h1>;
   }
 
-  const viewing = reports.find((report) => report.id === openReport) ?? null;
+  const viewing = temporary ?? reports.find((report) => report.id === openReport) ?? null;
 
   return (
     <section className="flex flex-col gap-6">
@@ -235,14 +246,24 @@ export function DesksScreen() {
 
       {!started && !viewing && (
         <>
-          <Profiles
+          <section className="rounded-2xl border border-line bg-surface p-4">
+            <h2 className="font-semibold">{ur?"مشترکہ فون پر عارضی معائنہ":"Quick interview on a shared phone"}</h2>
+            <p className="my-2 text-sm">{ur?"عمر منتخب کریں، پھر ڈیسک۔ پروفائل اور رپورٹ محفوظ نہیں ہوں گے۔":"Choose age, then a desk. This option keeps profiles and reports out of saved history."}</p>
+            <div className="flex flex-wrap gap-2">
+              {AGES.map(age=><button key={age} aria-pressed={guest?.ageBand===age} className="min-h-11 rounded-xl border border-line px-3 aria-pressed:bg-primary aria-pressed:text-primary-fg" onClick={()=>{
+                setProfileId(null); setEditing(null); setGuest({...blankProfile(),ageBand:age});
+              }}>{t(lang,AGE_KEY[age])}</button>)}
+            </div>
+          </section>
+          {!guest && <Profiles
             lang={lang}
             profiles={profiles}
             profileId={profileId}
             editing={editing}
             error={profileError}
-            onPick={setProfileId}
+            onPick={id=>{setGuest(null); setProfileId(id)}}
             onEdit={(profile) => {
+              setGuest(null);
               setProfileError(false);
               setEditing(profile);
             }}
@@ -253,7 +274,8 @@ export function DesksScreen() {
               persistProfiles(profiles.filter((item) => item.id !== id));
               if (profileId === id) setProfileId(null);
             }}
-          />
+          />}
+          {guest && <Button variant="outline" onClick={()=>setGuest(null)}>{ur?"محفوظ پروفائل استعمال کریں":"Use a saved profile"}</Button>}
           <div className="grid gap-3 sm:grid-cols-2">
             {DESKS.map((desk) => (
               <button
@@ -286,19 +308,22 @@ export function DesksScreen() {
 
       {started && profile && active && active.kind !== "report" && !viewing && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-semibold text-primary">
+          <p tabIndex={-1} ref={stepHeading} className="text-sm font-semibold text-primary">
+            {cursor>0 && <span>{cursor} / {steps.length-2} · </span>}
             {lang === "ur" ? deskById(started).ur : deskById(started).en}
             {questionDesk && questionDesk !== started ? ` · ${lang === "ur" ? deskById(questionDesk).ur : deskById(questionDesk).en}` : ""}
           </p>
           <p className="text-sm text-muted">
-            {RELATION_LABEL[profile.relation][lang === "ur" ? "ur" : "en"]}
+            {guest ? t(lang, AGE_KEY[profile.ageBand]) : RELATION_LABEL[profile.relation][lang]}
             {profile.nickname ? ` · ${profile.nickname}` : ""}
           </p>
           {active.kind === "complaint" && (
             <>
               <label className="flex flex-col gap-2 text-sm font-semibold">
                 {lang === "ur" ? "اصل شکایت، اپنے الفاظ میں" : "Main complaint, in your own words"}
+                <span className="font-normal">{deskPrompt(questionDesk??started,ur)}</span>
                 <textarea
+                  autoComplete="off"
                   value={complaint}
                   onChange={(event) => setComplaint(event.target.value)}
                   rows={4}
@@ -339,7 +364,7 @@ export function DesksScreen() {
             variant="outline"
             onClick={() => {
               if (cursor === 0) {
-                setStarted(null);
+                setComplaint(""); setGuest(null); setStarted(null);
                 return;
               }
               setCursor((current) => current - 1);
@@ -355,11 +380,13 @@ export function DesksScreen() {
           lang={lang}
           report={viewing}
           onBack={() => {
+            setTemporary(null); setGuest(null); setComplaint(""); setFollow({}); setDanger({});
             setOpenReport(null);
             setStarted(null);
           }}
           onDelete={() => {
-            persistReports(reports.filter((item) => item.id !== viewing.id));
+            if (!temporary) persistReports(reports.filter((item) => item.id !== viewing.id));
+            setTemporary(null); setGuest(null); setComplaint(""); setFollow({}); setDanger({});
             setOpenReport(null);
             setStarted(null);
           }}
@@ -584,17 +611,29 @@ function History({
 
 function ReportView({ lang, report, onBack, onDelete }: { lang: Lang; report: DeskReport; onBack: () => void; onDelete: () => void }) {
   const ur = lang === "ur";
+  const article = useRef<HTMLElement>(null);
+  useEffect(() => { article.current?.focus(); }, [report.id]);
   const result = report.result;
   const desk = deskById(result.suggested);
   const emergencyDomain = result.ruleIds[0] ? domainLine(result.ruleIds[0], lang) : "";
   return (
-    <article className="flex flex-col gap-4" id="desk-report">
-      <p className="text-sm font-semibold text-primary">{ur ? "ممکنہ اسباب، ڈاکٹر سے بات کے لیے" : "Possible causes to discuss with a doctor"}</p>
+    <article tabIndex={-1} ref={article} className="flex flex-col gap-4" id="desk-report">
+      {result.emergency && <EmergencyHelp expanded/>}
+      {!result.emergency && (
+      <p className="text-sm font-semibold text-primary">{ur ? "ممکنہ اسباب، ڈاکٹر سے بات کے لیے" : "Possible causes to discuss with a doctor"}</p>)}
       <h2 className="text-2xl font-semibold">{result.emergency ? t(lang, "urgentNow") : ur ? desk.ur : desk.en}</h2>
       {result.emergency && <p>{emergencyDomain}</p>}
+      {!result.emergency && <p className="font-semibold">{CARE_LABEL[result.care][lang]}</p>}
+      <section className="rounded-xl border border-line bg-surface p-4">
+        <h3 className="font-semibold">{ur?"طبی کارکن کو دکھائیں":"Show a health worker"} · {t(lang,AGE_KEY[report.ageBand])}</h3>
+        <p dir="auto">{report.complaint}</p>
+        {DANGER_ORDER.filter(key=>report.danger?.[key]).map(key=><p key={key}>{dangerPrompt(key,lang)} — {ur?"ہاں":"Yes"}</p>)}
+        {FOLLOW_QUESTIONS.filter(q=>report.follow?.[q.id]).map(q=><p key={q.id}>{ur?q.ur:q.en} — {report.follow[q.id]==="yes"?(ur?"ہاں":"Yes"):(ur?"نہیں":"No")}</p>)}
+        <p className="mt-2">{ur?"دوا کے پیک، الرجی کی تفصیل اور پرانی رپورٹس ساتھ لے جائیں۔":"Bring medicine packs, allergy details and previous reports if available."}</p>
+      </section>
       {!result.emergency && (
         <>
-          <p className="font-semibold">{CARE_LABEL[result.care][ur ? "ur" : "en"]}</p>
+
           {result.childReview && (
             <p>{ur ? "عمر بچوں کے ڈاکٹر کی طرف اشارہ کرتی ہے۔ یہ سات ڈیسک میں سے نہیں۔" : "Age points to a children's doctor. That review is not one of these seven desks."}</p>
           )}
