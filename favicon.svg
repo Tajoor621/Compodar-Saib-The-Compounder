@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#1B5E4F"/>
-  <path fill="#FBF8F2" d="M7 22.6V8.2h3.7l5.3 7.6 5.3-7.6H25v14.4h-3.4v-8.4L16.8 20h-1.6l-4.8-5.8v8.4z"/>
-  <rect x="10.5" y="24.6" width="11" height="1.7" rx="0.4" fill="#9A3412"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>Compodar Saib</title>
+<defs>
+ <linearGradient id="jade" x2=".8" y2="1"><stop stop-color="#087969"/><stop offset="1" stop-color="#062f36"/></linearGradient>
+ <linearGradient id="mint" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#abf9d7"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="110" fill="url(#jade)"/>
+<path d="M369 145a158 158 0 1 0 0 222" fill="none" stroke="url(#mint)" stroke-width="61" stroke-linecap="round"/>
+<path d="M207 256h44l26-67 45 131 25-64h58" fill="none" stroke="#61efbd" stroke-width="25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="407" cy="256" r="30" fill="#ffcf73"/>
 </svg>

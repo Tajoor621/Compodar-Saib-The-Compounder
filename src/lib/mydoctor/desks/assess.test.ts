@@ -160,3 +160,17 @@ test("profiles reject identifiers and reports export", () => {
   assert.equal(merged.reports[0]?.id, "r1");
   assert.equal(parsePortable("[]"), null);
 });
+
+test("every desk stops for every affirmative danger answer", () => {
+  for (const { id } of DESKS) {
+    for (const key of Object.keys(base.danger)) {
+      const result = assessDesk({
+        ...base, started: id, complaint: "تکلیف",
+        danger: { [key]: true },
+      });
+      assert.equal(result.emergency, true, id + " / " + key);
+      assert.deepEqual(result.medicineIds, []);
+      assert.deepEqual(result.causes, []);
+    }
+  }
+});

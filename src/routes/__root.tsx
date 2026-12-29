@@ -30,7 +30,7 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
       },
       { rel: "manifest", href: asset(staticPages ? "manifest.webmanifest" : "__grok/manifest.webmanifest") },
-      { rel: "apple-touch-icon", href: asset("__grok/icon-180.png") },
+      { rel: "apple-touch-icon", href: asset("icons/180.png") },
     ],
   }),
   component: function RootDocument() {

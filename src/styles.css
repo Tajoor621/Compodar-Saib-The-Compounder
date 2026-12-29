@@ -41,3 +41,11 @@
     line-height: 1.75;
   }
 }
+
+:focus-visible {outline: 3px solid #087969; outline-offset: 3px}
+main :is(button,summary,a,input,select,textarea,[tabindex]) {scroll-margin-top: 8rem}
+main {overflow-wrap:anywhere}
+html[lang="ur"] main :is(p,label,button,summary,li) {line-height: 1.9; font-size: max(1rem,1em)}
+@media print {
+ header,footer,button,main>div:has(details) {display:none!important}
+}

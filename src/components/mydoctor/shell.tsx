@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { HeartPulse } from "lucide-react";
+import { EmergencyHelp } from "./rural";
 import { t } from "@/lib/mydoctor/copy";
 import { rehydrateClinic, useClinic } from "@/lib/mydoctor/store";
 import { cn } from "@/lib/cn";
@@ -28,9 +28,7 @@ export function Shell({
       <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
         <div className={cn("mx-auto flex items-center gap-3 px-4 py-3", wide ? "max-w-3xl" : "max-w-lg")}>
           <Link to="/" className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-fg">
-              <HeartPulse className="size-5" aria-hidden="true" />
-            </span>
+            <img alt="" className="size-11 shrink-0" src={import.meta.env.BASE_URL + "favicon.svg"} />
             <span className="min-w-0">
               <span className="block text-base font-semibold leading-tight">Compodar Saib</span>
               <span className="block truncate text-xs font-semibold text-muted">The Compounder</span>
@@ -63,7 +61,7 @@ export function Shell({
           </div>
         </div>
       </header>
-      <main className={cn("mx-auto px-4 py-6", wide ? "max-w-3xl" : "max-w-lg")}>{children}</main>
+      <main className={cn("mx-auto px-4 py-6", wide ? "max-w-3xl" : "max-w-lg")}><EmergencyHelp />{children}</main>
       <footer className={cn("mx-auto flex flex-wrap items-center gap-3 px-4 pb-10 text-sm text-muted", wide ? "max-w-3xl" : "max-w-lg")}>
         <span>{t(lang, "demoNote")}</span>
         <Link to="/desks" className="underline underline-offset-4">{lang === "ur" ? "ماہر ڈیسک" : "Specialist desks"}</Link>
