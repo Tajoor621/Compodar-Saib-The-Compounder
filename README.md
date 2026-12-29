@@ -7,7 +7,7 @@ Compodar Saib The Compounder is a bilingual (English / Urdu) clinical reference 
 The app is designed for a zero-cost workflow:
 
 - **Local monographs & drug information**: Fully offline, no API required.
-- **Pack scanning**: Uses Groq free-tier vision models (default `qwen/qwen3.8-27b`). Set `GROQ_API_KEY` (free, no credit card). Optional `GROQ_VISION_MODEL` override.
+- **Pack scanning**: GitHub Pages reads printed English pack words on-device with Tesseract.js. The server version uses Groq free-tier vision models (default `qwen/qwen3.8-27b`). Set `GROQ_API_KEY` (free, no credit card). Optional `GROQ_VISION_MODEL` override.
 - **AI clinical answers**: Prefers free models. Default OpenRouter free model (`...:free`) or Groq free tier. Set `GROQ_API_KEY` and/or `OPENROUTER_API_KEY`.
 - **Hosting**: GitHub Pages (static client) is free. Server functions on Vercel free tier.
 
@@ -26,7 +26,7 @@ The AI assistant has a server-side retrieval-augmented answer path:
 - Questions containing detected identifiers are blocked before provider submission.
 - Strengthened system prompt incorporates regional disease awareness (dengue, malaria, typhoid, hepatitis, TB in Pakistan; heat illness, diabetes, vitamin D in the Gulf), structured clinical response format (summary, likely causes, red flags, next steps, pharmacy notes, disclaimer), emergency triage guidance with local emergency numbers, clinical pharmacist and pathologist roles, labeled home remedies, and strict safety rules.
 - Specialty assistants (general, cardiology, oncology, radiology teaching, pediatrics, clinical pharmacy) have been updated with aligned regional and structured guidance.
-- Medicine-pack photo reader now uses **Groq free vision** (Qwen models) by default. Extracts medicine name, strength, form, active ingredients, visible indications, warnings, and side effects. Explicit photo consent is required. Patient scans and clinical images are refused. Falls back to typed name entry if unavailable.
+- The server medicine-pack photo reader uses **Groq free vision** (Qwen models) by default. Extracts medicine name, strength, form, active ingredients, visible indications, warnings, and side effects. Explicit photo consent is required. Patient scans and clinical images are refused. Falls back to typed name entry if unavailable.
 - Questions and retrieved passages are sent to the configured AI provider only when the user submits a question. They are not written to server logs by this feature.
 - Chat history and disclaimer preference are stored in browser local storage on the user's device.
 
@@ -37,6 +37,8 @@ The AI assistant has a server-side retrieval-augmented answer path:
 The public website is [https://tajoor621.github.io/Compodar-Saib-The-Compounder/](https://tajoor621.github.io/Compodar-Saib-The-Compounder/). A push to `main` builds the full client app and publishes it there. Opening that address loads the working desk: home, intake, the clinician desk, case view, pharmacy, drug information, the reference desk, and English / Urdu. It is not a rendered copy of this README.
 
 GitHub Pages for this repository publishes the `main` branch. `npm run build:pages` writes the static app into the branch (`index.html`, `404.html`, and `assets/`) at base path `/Compodar-Saib-The-Compounder/`. A refresh on a client route loads that same shell. Questions, cases, and reference history stay in the browser. The reference desk quotes the notes stored in the app. Guidance is not a prescription, and the pack in hand overrides the card. The Vercel build ignores that shell (`renderer: false`) and keeps the TanStack Start server.
+
+On GitHub Pages, choose **Read a medicine pack photo** and use a clear picture of the name or composition panel, without people or personal information. The first scan downloads approximately 7 MB of same-origin OCR resources, cached separately from the app shell when browser storage is available. Rescan online after an update or cache eviction. The scanner reads English print only. Confirm the proposed word against the actual label, then compare every active ingredient, strength, form and manufacturer. A scan cannot verify a product, determine dosing or read a clinical report. See the linked DRAP register and ask a pharmacist if unsure.
 
 Hosted model answers, pack-photo upload, sign-in, and the database need the server runtime. Those screens stay in the public UI. On the static site they explain that the question or photo was not sent, instead of failing blank. The server runtime remains the Vercel Nitro build (`npm run build`).
 
@@ -82,13 +84,13 @@ Configure the following in Vercel Project Settings → Environment Variables for
 | `APP_URL` | Public app URL for OpenRouter attribution |
 | `VITE_PUBLIC_HOSTNAME` | Optional public hostname used for share-card URLs; hostname only, no scheme |
 
-At least one AI provider key is required for AI answers and pack scanning. Free-tier keys are sufficient. Production authentication additionally requires a persistent PostgreSQL database, a stable Better Auth secret, and an OAuth broker client provisioned for the deployed callback URL. The embedded PGLite fallback is in-memory and must not be treated as durable production storage. Never use the preview-only OAuth client for a production callback.
+At least one AI provider key is required for hosted AI answers and server pack scanning. The Pages scanner needs no key. Free-tier keys are sufficient. Production authentication additionally requires a persistent PostgreSQL database, a stable Better Auth secret, and an OAuth broker client provisioned for the deployed callback URL. The embedded PGLite fallback is in-memory and must not be treated as durable production storage. Never use the preview-only OAuth client for a production callback.
 
 ## Privacy and safety
 
 - Never enter names, dates of birth, phone numbers, email addresses, addresses, national identifiers, medical record numbers, or patient photos.
 - A submitted question is used as a search query with public references (PubMed/NCBI, openFDA, and DailyMed where applicable); the question and retrieved passages are then sent to the configured model provider for processing.
-- Medicine-pack photos are sent to the configured free-tier vision provider (Groq by default) only after the explicit photo-consent checkbox is selected; never upload patient scans or clinical images.
+- On the server deployment, medicine-pack photos are sent to the configured free-tier vision provider (Groq by default) only after the explicit photo-consent checkbox is selected; never upload patient scans or clinical images.
 - The privacy page provides a clear-all control for localStorage, IndexedDB, browser Cache Storage and service-worker registrations; when Better Auth is enabled it also requests server-side sign-out. The app currently has no IndexedDB clinical-data store. If server sign-out cannot be confirmed, the page reports failure.
 - Do not use real patient data. No patient identifiers should be submitted, even where a detector fails to recognize them.
 - AI output is not a prescription or diagnosis. Verify every clinical decision against the current local label and current guideline with a licensed professional.

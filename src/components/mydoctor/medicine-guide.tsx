@@ -150,6 +150,41 @@ const simpleUses: Record<string, [string, string]> = {
     "جوڑوں کی سوزش میں درد اور سوجن کم کر سکتی ہے۔",
   ],
 };
+export function UsePreview({ item, ur }: { item: Product; ur: boolean }) {
+  const special = specialGuide(item);
+  const first = matchingLessons(item)[0];
+  const card = LIBRARY.find((row) => hasIngredientReference(item, row.inn));
+  const uses = special
+    ? ur
+      ? "ریڑھ کی ہڈی کے مسئلے سے پٹھوں کے اچانک دردناک کھچاؤ میں عارضی مدد۔ ۱۶ سال سے کم عمر کے لیے نہیں۔"
+      : "Short-term relief of painful muscle spasm linked to a spine problem. Do not use under 16."
+    : first
+      ? first.names.join(" + ") + " · " + first.use[ur ? 1 : 0]
+      : card
+        ? card.inn + " · " + (simpleUses[card.id]?.[ur ? 1 : 0] ?? (ur ? card.usedUr : card.usedEn))
+        : null;
+  return (
+    <span className="mt-2 block rounded-lg bg-bg p-3 text-sm">
+      <span className="block font-semibold text-primary">
+        {uses
+          ? ur
+            ? "جزو کا عام استعمال"
+            : "What the ingredient may help with"
+          : ur
+            ? "پیک پر اصل جزو دیکھیں"
+            : "Check the active ingredient"}
+      </span>
+      {uses ??
+        (ur
+          ? "پیک کی پشت پر Composition کی تصویر لیں۔ کمپنی کا نام کافی نہیں۔"
+          : "Scan the composition panel or enter the active ingredient. A company name alone cannot identify its use.")}
+      <span className="mt-1 block font-semibold text-primary underline">
+        {ur ? "تفصیل اور احتیاط" : "Details and safety advice"}
+      </span>
+    </span>
+  );
+}
+
 export function MedicineGuide({ item, ur }: { item: Product; ur: boolean }) {
   const t = (en: string, urdu: string) => (ur ? urdu : en);
   const kind = specialGuide(item);

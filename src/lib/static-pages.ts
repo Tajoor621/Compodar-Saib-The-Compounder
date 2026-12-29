@@ -17,12 +17,12 @@ export const STATIC_HOST_COPY = {
     ur: "نام، تاریخ پیدائش، ریکارڈ نمبر، یا دیگر شناخت نہ لکھیں۔ اس عوامی سائٹ پر سوال کسی AI فراہم کنندہ کو نہیں جاتا۔",
   },
   photoConsent: {
-    en: "On this public site the photo is not uploaded. Type the name printed on the pack. The pack in your hand overrides the card.",
-    ur: "اس عوامی سائٹ پر تصویر اپ لوڈ نہیں ہوتی۔ پیک پر لکھا نام ٹائپ کریں۔ ہاتھ والا پیک کارڈ پر فوقیت رکھتا ہے۔",
+    en: "Read English text on this device only. The first scan downloads about 7 MB. Photograph the front or ingredients in good light. No patient details or prescriptions.",
+    ur: "انگریزی تحریر اسی آلے پر پڑھیں۔ پہلی بار تقریباً ۷ ایم بی ڈاؤن لوڈ ہوگا۔ اچھی روشنی میں سامنے کی تصویر یا اجزا دکھائیں۔ نسخہ یا ذاتی معلومات شامل نہ کریں۔",
   },
   privacySent: {
-    en: "This public website does not send questions or photos to an AI provider. The reference desk quotes notes stored in the app. Hosted model answers, pack-photo reading, sign-in, and the database run on the server deployment, not on this page.",
-    ur: "یہ عوامی ویب سائٹ سوال یا تصویر کسی AI فراہم کنندہ کو نہیں بھیجتی۔ حوالہ ڈیسک ایپ میں محفوظ نوٹس نقل کرتا ہے۔ ہوسٹڈ ماڈل کے جواب، پیک کی تصویر پڑھنا، سائن اِن، اور ڈیٹا بیس سرور والی اشاعت پر چلتے ہیں، اس صفحے پر نہیں۔",
+    en: "This public website does not send questions or photos to an AI provider. The reference desk quotes notes stored in the app. Medicine pack text is read locally. Hosted model answers, sign-in, and the database run on the server deployment, not on this page.",
+    ur: "یہ عوامی ویب سائٹ سوال یا تصویر کسی AI فراہم کنندہ کو نہیں بھیجتی۔ حوالہ ڈیسک ایپ میں محفوظ نوٹس نقل کرتا ہے۔ پیک اسی آلے پر پڑھا جاتا ہے۔ ہوسٹڈ ماڈل کے جواب، سائن اِن، اور ڈیٹا بیس سرور والی اشاعت پر چلتے ہیں، اس صفحے پر نہیں۔",
   },
   privacyPhoto: {
     en: "Pack photos are not uploaded from this public site. On the server deployment, a photo is sent only after the consent checkbox, and patient scans or identifier documents must not be uploaded.",

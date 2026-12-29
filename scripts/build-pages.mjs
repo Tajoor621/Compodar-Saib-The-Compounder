@@ -21,6 +21,17 @@ const built = spawnSync(
 );
 if (built.status !== 0) process.exit(built.status ?? 1);
 
+// Keep OCR binaries on the same origin. The worker caches them only on first use.
+for (const [file, source] of Object.entries({
+  "worker.min.js": "tesseract.js/dist/worker.min.js",
+  "worker.min.js.LICENSE.txt": "tesseract.js/dist/worker.min.js.LICENSE.txt",
+  "tesseract-core-lstm.wasm.js": "tesseract.js-core/tesseract-core-lstm.wasm.js",
+  "tesseract-license.txt": "tesseract.js-core/LICENSE",
+  "eng.traineddata.gz": "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+})) {
+  cpSync(join(root, "node_modules", source), join(outDir, "assets", file));
+}
+
 const htmlPath = join(outDir, "index.pages.html");
 const html = readFileSync(htmlPath, "utf8");
 writeFileSync(join(outDir, "index.html"), html);

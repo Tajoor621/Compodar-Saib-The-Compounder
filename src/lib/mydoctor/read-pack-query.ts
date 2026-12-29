@@ -17,6 +17,7 @@ export type PackSight = {
     | "unknown";
   volume: string;
   seen: string;
+  candidates?: string[];
   activeIngredients?: string;
   indications?: string;
   warnings?: string;

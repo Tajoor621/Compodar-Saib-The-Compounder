@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,9 +34,9 @@ const report = [
   "",
   "Generated: " + new Date().toISOString(),
   "",
-  "| Dataset | Required | Found | Status |",
-  "|---|---:|---:|---|",
-  ...findings.map((item) => "| " + item.label + " | " + item.minimum + " | " + item.count + " | " + item.status + " |"),
+  "| Dataset | File | Required | Found | Status |",
+  "|---|---|---:|---:|---|",
+  ...findings.map((item) => "| " + item.label + " | `" + item.path + "` | " + item.minimum + " | " + item.count + " | " + item.status + " |"),
   "",
   findings.every((item) => item.count >= item.minimum && item.status.startsWith("PRESENT"))
     ? "DATASET PRESENCE CHECK PASSED. This is not a clinical metric pass; clinician sign-off and metric evaluation remain mandatory."
@@ -44,7 +44,12 @@ const report = [
   "",
   "Citation validity, unsupported-claim rate, refusal correctness, emergency recall, language parity, and latency are NOT MEASURED by this dataset-presence check.",
 ].join("\n");
-mkdirSync(resolve(root, "eval"), { recursive: true });
-writeFileSync(resolve(root, "eval/REPORT.md"), report + "\n");
+// Keep the reviewed release requirements in eval/REPORT.md intact.
+const output = resolve(root, "artifacts/clinical-evaluation.md");
+mkdirSync(dirname(output), { recursive: true });
+writeFileSync(output, report + "\n");
+if (process.env.GITHUB_STEP_SUMMARY) {
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + "\n");
+}
 console.log(report);
 if (findings.some((item) => item.count < item.minimum || !item.status.startsWith("PRESENT"))) process.exitCode = 1;

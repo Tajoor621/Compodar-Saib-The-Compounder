@@ -2,9 +2,11 @@
 const prefix = "compodar-pages-";
 const cacheName = prefix + VERSION;
 const urls = FILES.map(file => new URL(file, self.registration.scope).href);
+const scanner = new Set(["worker.min.js", "tesseract-core-lstm.wasm.js", "eng.traineddata.gz"]
+  .map(file => new URL("assets/"+file, self.registration.scope).href));
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(urls.map(url => new Request(url, {cache:"reload"})))));
+    cache.addAll(urls.filter(url => !scanner.has(url)).map(url => new Request(url, {cache:"reload"})))));
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -22,6 +24,13 @@ self.addEventListener("fetch", event => {
   const shell = request.mode === "navigate" && /^(index\.html|ROUTES)?\/?$/.test(route);
   const key = shell ? urls[0] : request.url;
   if (!urls.includes(key)) return;
-  event.respondWith(caches.open(cacheName).then(async cache =>
-    (await cache.match(key)) || fetch(request)));
+  event.respondWith(caches.open(cacheName).then(async cache => {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const response = await fetch(request);
+    if (scanner.has(key) && response.ok) {
+      await cache.put(key, response.clone()).catch(() => {});
+    }
+    return response;
+  }));
 });

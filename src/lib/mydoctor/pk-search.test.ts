@@ -74,3 +74,18 @@ test("potential overdose and severe symptoms interrupt routine searches", () => 
     assert.equal(medicineWarning(q)?.kind, "emergency");
   assert.equal(medicineWarning("what is Panadol for?"), null);
 });
+
+import { packWords } from "./pack-label.ts";
+test("pack photo suggestions use printed terms and labelled registration numbers only", () => {
+  assert.deepEqual(packWords("GILLMAN PHARMACEUTICALS DML 137150\nCompany Limited", data), []);
+  assert.deepEqual(packWords("Reg. No. 137150\nMUSCOREX 4mg/2ml\nThiocolchicoside", data), [
+    "137150",
+    "muscorex",
+    "thiocolchicoside",
+  ]);
+  assert.deepEqual(packWords("PANADOL EXTRA\nParacetamol 500 mg", data), [
+    "panadol",
+    "paracetamol",
+  ]);
+  assert.deepEqual(packWords("Batch 137150\nMisspeltxyz", data), []);
+});

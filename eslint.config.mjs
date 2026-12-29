@@ -10,6 +10,14 @@ export default tseslint.config(
   {
     ignores: [
       "dist/**",
+      // Vite emits the same browser bundles here and in the Pages branch root.
+      "dist-pages/**",
+      "assets/index.pages-*.js",
+      "assets/pk-index-*.js",
+      "assets/src-*.js", // Vite dynamic import of the Tesseract client
+      // Vendored OCR runtime copied by scripts/build-pages.mjs.
+      "assets/worker.min.js",
+      "assets/tesseract-core-lstm.wasm.js",
       ".output/**",
       ".vercel/**",
       ".nitro/**",
@@ -41,6 +49,11 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-explicit-any": "off",
     },
+  },
+  {
+    // scripts/build-pages.mjs prepends these constants to the worker template.
+    files: ["scripts/pages-worker.js"],
+    languageOptions: { globals: { VERSION: "readonly", FILES: "readonly" } },
   },
   // Disable rules that conflict with Prettier formatting.
   prettier,

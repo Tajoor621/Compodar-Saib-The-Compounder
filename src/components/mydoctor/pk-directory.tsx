@@ -1,7 +1,7 @@
 import { loadMedicineIndex } from "@/lib/mydoctor/medicine-index";
 import { useEffect, useMemo, useState } from "react";
 import { findProducts, type Product } from "@/lib/mydoctor/pk-search";
-import { MedicineGuide } from "./medicine-guide";
+import { MedicineGuide, UsePreview } from "./medicine-guide";
 import { questionName } from "@/lib/mydoctor/medicine-guide";
 import { medicineWarning } from "@/lib/mydoctor/drug-info";
 import { detectIdentifiers } from "@/lib/mydoctor/safety";
@@ -132,6 +132,7 @@ function Results({ hits, ur }: { hits: Product[]; ur: boolean }) {
                 "Name only · 2025"
               )}
             </span>
+            {hits.length > 1 && <UsePreview item={item} ur={ur} />}
           </summary>
           <PackCheck item={item} ur={ur} />
         </details>

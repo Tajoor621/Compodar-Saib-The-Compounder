@@ -1,4 +1,5 @@
-import { EmergencyHelp, deskPrompt } from "./rural";
+import { deskPrompt } from "@/lib/mydoctor/desks/prompts";
+import { EmergencyHelp } from "./rural";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/mydoctor/copy";
