@@ -147,4 +147,4 @@ The offline guide uses registration and composition checks for Muscorex IM and P
 
 Use the Node.js 22 line in `.nvmrc` and npm 10.9.11 for lockfile updates. Install with `npm ci --no-audit --no-fund` and run `npm audit` separately. A lockfile generated with npm 11 may omit an optional peer that npm 10 checks during clean installation. Verify regeneration leaves no changes with `npm install --package-lock-only --ignore-scripts --no-audit --no-fund` followed by `git diff --exit-code -- package-lock.json`.
 
-The clinical dataset check writes `artifacts/clinical-evaluation.md` and a GitHub Actions summary. The checked-in release requirements in `eval/REPORT.md` remain intact. A missing dataset keeps the check blocked.
+The [clinical evaluation runner](eval/README.md) writes `artifacts/clinical-evaluation.md` and a GitHub Actions summary. The checked-in release requirements in `eval/REPORT.md` remain intact. A missing dataset keeps the check blocked.

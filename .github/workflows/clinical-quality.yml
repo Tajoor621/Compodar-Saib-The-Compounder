@@ -38,7 +38,9 @@ jobs:
         run: npm test
       - name: Clinical evaluation release gate
         if: always()
-        run: node scripts/eval/run.mjs
+        env:
+          CLINICAL_APPROVED_SHA256: ${{ vars.CLINICAL_APPROVED_SHA256 }}
+        run: npm run eval
       - name: Dependency security audit
         if: always()
         run: npm audit --audit-level=high

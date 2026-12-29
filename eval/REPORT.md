@@ -28,4 +28,4 @@ The repository must not claim clinical performance based on unit tests, syntheti
 
 **BLOCKED.** No clinical release is permitted until all required datasets are clinician-reviewed, the evaluation runner computes all metrics, every numeric release gate passes, and clinical, privacy, security, and jurisdiction-specific regulatory reviews are signed.
 
-The current evaluation script checks required dataset presence and row counts only. It does not measure answer quality or clinical safety.
+The [evaluation runner](README.md) checks evidence quality and coverage, aggregates reviewer judgements, replays triage and checks release approval. The published status remains blocked until the reviewed evidence is supplied and the release requirements are met.
