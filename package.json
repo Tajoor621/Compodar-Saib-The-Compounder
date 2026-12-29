@@ -1,6 +1,7 @@
 {
   "name": "compodar-saib-the-compounder",
   "private": true,
+  "packageManager": "npm@10.9.11",
   "sideEffects": false,
   "type": "module",
   "overrides": {

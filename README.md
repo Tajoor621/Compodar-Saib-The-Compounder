@@ -142,3 +142,9 @@ There are 17,686 registration-bearing price list entries and 10,726 name/company
 ### Patient medicine explanations
 
 The offline guide uses registration and composition checks for Muscorex IM and Perocell-Duo. See the [EMA referral](https://www.ema.europa.eu/en/medicines/human/referrals/thiocolchicoside-containing-medicines) and French ANSM reference leaflets for [intramuscular](https://base-donnees-publique.medicaments.gouv.fr/medicament/66305209/extrait) and [oral](https://base-donnees-publique.medicaments.gouv.fr/medicament/67136662/extrait) thiocolchicoside. These sources describe the ingredient in Europe. Check the current Pakistani package insert for brand-specific instructions. Other listings use general educational notes for explicitly matched ingredients. External links require a connection. The notes do not update automatically or verify the whole formulation, interactions, dose or suitability for an individual. Clinical and Urdu-language review is still required.
+
+### Reproducing CI
+
+Use the Node.js 22 line in `.nvmrc` and npm 10.9.11 for lockfile updates. Install with `npm ci --no-audit --no-fund` and run `npm audit` separately. A lockfile generated with npm 11 may omit an optional peer that npm 10 checks during clean installation. Verify regeneration leaves no changes with `npm install --package-lock-only --ignore-scripts --no-audit --no-fund` followed by `git diff --exit-code -- package-lock.json`.
+
+The clinical dataset check writes `artifacts/clinical-evaluation.md` and a GitHub Actions summary. The checked-in release requirements in `eval/REPORT.md` remain intact. A missing dataset keeps the check blocked.
