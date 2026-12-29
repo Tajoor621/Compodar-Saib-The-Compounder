@@ -95,11 +95,11 @@ for (const route of PAGES_ROUTES) {
 }
 console.log(`GitHub Pages site written to ${outDir} and the repository root`);
 
-const files = ["index.html", "favicon.svg", "manifest.webmanifest",
+const files = ["index.html", "favicon.svg", "manifest.webmanifest", "pk-sources.txt",
   ...["assets","icons"].flatMap(dir => readdirSync(join(outDir, dir)).sort().map(name => dir+"/"+name))];
 const hash = createHash("sha256");
 for (const file of files) hash.update(file).update(readFileSync(join(outDir,file)));
 const worker = readFileSync(join(root,"scripts/pages-worker.js"),"utf8").replace("ROUTES", PAGES_ROUTES.join("|"));
 const version = hash.update(worker).digest("hex").slice(0,16);
 writeFileSync(join(outDir,"sw.js"), `const VERSION="${version}", FILES=${JSON.stringify(files)};\n` + worker);
-for (const entry of ["icons","sw.js"]) cpSync(join(outDir,entry),join(root,entry),{recursive:true});
+for (const entry of ["icons","sw.js","pk-sources.txt"]) cpSync(join(outDir,entry),join(root,entry),{recursive:true});

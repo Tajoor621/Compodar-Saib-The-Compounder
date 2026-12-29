@@ -130,3 +130,9 @@ The release evaluation gates are intentionally blocked until the required clinic
 ## Disclaimer
 
 Compodar Saib The Compounder is an informational reference and triage aid only. It does not diagnose, prescribe, clear a patient, replace emergency services, or replace a licensed healthcare professional. It may be incomplete, inaccurate, outdated, or unavailable. Never delay urgent care or change treatment based on this application. Always verify with current official sources and a qualified clinician.
+
+## Pakistan medicine index
+
+The pharmacist desk and clinical drug search use two attributed, historical community snapshots. The [data notices](public/pk-sources.txt) include both licences. Download the original ZIPs from [Taheer Nawaz](https://www.kaggle.com/datasets/taheernawaz/drap-raw-csv) and [mashinsp](https://www.kaggle.com/datasets/mashinsp/pakistan-medicines-names-dataset) and run `python3 scripts/import-pk.py drap-raw-csv.zip pakistan-medicines-names-dataset.zip` to reproduce the index. The importer checks the source hashes. Run the clinical tests and rebuild Pages after updates.
+
+There are 17,686 registration-bearing price list entries and 10,726 name/company entries. These counts describe search records, not unique drugs. Search stays local. A record can link to existing ingredient notes when the ingredient is explicitly mentioned. Names alone never establish a formula. The interview prompts draw on [WHO medication safety](https://www.who.int/publications/i/item/WHO-HIS-SDS-2019.4). No live recall, approval, patient-specific interaction, dosing or authenticity check is performed. Confirm the physical pack with a registered pharmacist and use the linked DRAP sources for current information.

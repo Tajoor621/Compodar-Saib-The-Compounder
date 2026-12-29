@@ -1,4 +1,4 @@
-const VERSION="ee728ac2b0d55500", FILES=["index.html","favicon.svg","manifest.webmanifest","assets/index.pages-HPl7iCNk.js","assets/styles-vzuysj9G.css","icons/180.png","icons/192.png","icons/512.png","icons/maskable.png"];
+const VERSION="1086fa596c499106", FILES=["index.html","favicon.svg","manifest.webmanifest","pk-sources.txt","assets/index.pages-CEhjqQ8z.js","assets/pk-index-BzwaZCAt.js","assets/styles-DMGgAYnu.css","icons/180.png","icons/192.png","icons/512.png","icons/maskable.png"];
 // Build inserts VERSION and FILES. Only public app files enter the cache.
 const prefix = "compodar-pages-";
 const cacheName = prefix + VERSION;

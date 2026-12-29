@@ -1,3 +1,4 @@
+import { PakistanDirectory } from "./pk-directory";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { t } from "@/lib/mydoctor/copy";
@@ -43,10 +44,7 @@ export function PharmacyScreen() {
   const blocked = query.trim().length > 0 && detectIdentifiers(query);
   const lookup = useMemo(() => (blocked ? null : lookupPharmacy(query)), [blocked, query]);
   const matches = lookup?.matches ?? [];
-  const exact = matches[0]?.score === 100;
-  const chosen =
-    matches.find((item) => item.row.id === pickedId)?.row ??
-    (matches.length === 1 || exact ? matches[0]?.row : undefined);
+  const chosen = matches.find((item) => item.row.id === pickedId)?.row;
   const formQuery = formPick ? `${query} ${FORM_PHRASE[formPick] ?? formPick}` : query;
 
   return (
@@ -94,12 +92,10 @@ export function PharmacyScreen() {
           {t(lang, "identifierBlocked")}
         </p>
       )}
-      {!blocked && query.trim().length >= 2 && lookup?.kind === "miss" && (
-        <p className="rounded-xl border border-line bg-surface p-4 text-sm">{t(lang, "pharmMiss")}</p>
-      )}
-      {!blocked && lookup?.kind === "named" && matches.length > 1 && (
+      {!blocked && <PakistanDirectory query={query} lang={lang} />}
+      {!blocked && lookup?.kind === "named" && matches.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold">{t(lang, "pharmPick")}</p>
+          <p className="text-sm font-semibold">{lang==="ur"?"علیحدہ عمومی معلومات کے لیے صرف پیک پر درج جزو منتخب کریں۔":"Separate ingredient references · Select only an ingredient printed on your pack."}</p>
           <div className="flex flex-col gap-2">
             {matches.map((item) => (
               <button
@@ -128,10 +124,6 @@ export function PharmacyScreen() {
         </div>
       )}
       {chosen && <Card row={chosen} lang={lang} query={formQuery} onForm={setFormPick} formPick={formPick} />}
-      {!blocked && lookup?.kind === "class" && lookup.reading && (
-        <Card row={lookup.reading} lang={lang} query={formQuery} onForm={setFormPick} formPick={formPick} classNote />
-      )}
-
       <label className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3 text-sm">
         <input type="checkbox" className="mt-1 size-5" checked={photoConsent} onChange={(event) => setPhotoConsent(event.target.checked)} />
         <span>{isStaticPages() ? STATIC_HOST_COPY.photoConsent[lang] : t(lang, "pharmPhotoConsent")}</span>

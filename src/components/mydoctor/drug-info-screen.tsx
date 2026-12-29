@@ -1,3 +1,4 @@
+import { PakistanDirectory } from "./pk-directory";
 import { useMemo, useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { answerDrugInfo, VERIFY_LINE, type DrugInfoResult } from "@/lib/mydoctor/drug-info";
@@ -50,7 +51,7 @@ export function DrugInfoScreen() {
           <span className="text-sm font-semibold">{ur ? "جنرک یا برانڈ" : "Generic or brand"}</span>
           <input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setSubmitted(""); setQuery(event.target.value); }}
             placeholder={ur ? "مثلاً Panadol، یا warfarin and ibuprofen" : "For example Panadol, or warfarin and ibuprofen"}
             className="min-h-11 rounded-xl border border-line bg-surface px-4 text-lg text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           />
@@ -79,6 +80,7 @@ export function DrugInfoScreen() {
         </div>
       ) : null}
 
+      {result && result.kind !== "harm" && result.kind !== "emergency" && <PakistanDirectory query={submitted} lang={lang} />}
       {result?.kind === "empty" ? <p className="rounded-xl border border-line bg-surface p-4 text-sm">{ur ? result.ur : result.en}</p> : null}
 
       {result?.kind === "ask" ? (
@@ -110,10 +112,10 @@ export function DrugInfoScreen() {
             </p>
           ) : null}
           {result.briefs.map((brief) => (
-            <article key={brief.id} className="flex flex-col gap-4 rounded-xl border border-primary/40 bg-surface p-4">
-              <header>
-                <h2 className="text-2xl font-semibold">{brief.inn}</h2>
-              </header>
+            <details key={submitted+brief.id} className="flex flex-col gap-4 rounded-xl border border-primary/40 bg-surface p-4">
+              <summary className="cursor-pointer font-semibold">
+                {brief.inn} · {ur?"پیک کے تمام اجزا کی تصدیق کے بعد عمومی حوالہ کھولیں":"Open general reference after checking all pack ingredients"}
+              </summary>
               <ol className="flex flex-col gap-4">
                 {brief.sections.map((item, index) => (
                   <li key={item.id}>
@@ -124,7 +126,7 @@ export function DrugInfoScreen() {
                   </li>
                 ))}
               </ol>
-            </article>
+            </details>
           ))}
         </div>
       ) : null}
