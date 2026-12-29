@@ -1,3 +1,5 @@
+import {medicineWarning} from "@/lib/mydoctor/drug-info";
+import {questionName} from "@/lib/mydoctor/medicine-guide";
 import { PakistanDirectory } from "./pk-directory";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -10,7 +12,7 @@ import { useClinic } from "@/lib/mydoctor/store";
 import { isStaticPages, STATIC_HOST_COPY } from "@/lib/static-pages";
 import type { Lang } from "@/lib/mydoctor/types";
 
-const CHIPS = ["Panadol", "Nexium", "Gravinate", "Augmentin", "Septran", "Concor"];
+const CHIPS = ["Panadol", "Brufen", "Muscorex", "Augmentin", "Perocell-Duo"];
 
 const FORM_PHRASE: Record<string, string> = {
   tablet: "tablet",
@@ -42,7 +44,7 @@ export function PharmacyScreen() {
     if (preset) setQuery(preset);
   }, []);
   const blocked = query.trim().length > 0 && detectIdentifiers(query);
-  const lookup = useMemo(() => (blocked ? null : lookupPharmacy(query)), [blocked, query]);
+  const lookup = useMemo(() => (blocked || medicineWarning(query) ? null : lookupPharmacy(questionName(query))), [blocked, query]);
   const matches = lookup?.matches ?? [];
   const chosen = matches.find((item) => item.row.id === pickedId)?.row;
   const formQuery = formPick ? `${query} ${FORM_PHRASE[formPick] ?? formPick}` : query;

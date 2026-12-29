@@ -33,3 +33,44 @@ test("no brand inference, no single amoxicillin card for Augmentin", () => {
   );
   assert.equal(hasIngredientReference(search("101138")[0], "paracetamol (acetaminophen)"), true);
 });
+
+import { matchingLessons, questionName, specialGuide } from "./medicine-guide.ts";
+import { medicineWarning } from "./drug-info.ts";
+
+test("questions keep the exact strength and work in three writing styles", () => {
+  for (const q of [
+    "What is Muscorex used for?",
+    "Muscorex kis kaam ki hai?",
+    "مسکوریکس کس کام کی ہے؟",
+    "Is Muscorex safe for children?",
+  ]) {
+    const hits = search(questionName(q));
+    assert.equal(specialGuide(hits[0]), "muscorex");
+    assert.equal(specialGuide(hits.find((h) => !h.reg)!), null);
+  }
+  assert.equal(questionName("What is Brufen 400 mg used for?"), "brufen 400 mg");
+});
+test("combination tablets and injections cannot share safety guidance", () => {
+  const [im, tablet] = search("thiocolchicoside");
+  assert.equal(specialGuide(im), "muscorex");
+  assert.equal(specialGuide(tablet), "perocell");
+  assert.equal(specialGuide({ ...tablet, reg: im.reg }), null);
+  assert.equal(specialGuide({ ...tablet, text: tablet.text.replace("paracetamol", "") }), null);
+  assert.equal(specialGuide({ ...im, text: im.text.replace("2ml", "20ml") }), null);
+});
+test("extra references require ingredient words in registration-bearing listings", () => {
+  const row = search("ceftriaxone")[0];
+  assert.ok(matchingLessons(row).length);
+  assert.deepEqual(matchingLessons({ ...row, reg: "" }), []);
+  assert.deepEqual(matchingLessons({ ...row, text: "ceftriaxonez" }), []);
+});
+test("potential overdose and severe symptoms interrupt routine searches", () => {
+  for (const q of [
+    "Panadol overdose",
+    "I took too much Muscorex",
+    "زیادہ خوراک",
+    "I cannot breathe",
+  ])
+    assert.equal(medicineWarning(q)?.kind, "emergency");
+  assert.equal(medicineWarning("what is Panadol for?"), null);
+});

@@ -271,7 +271,7 @@ function wantsHarm(query: string): boolean {
 }
 
 function wantsEmergency(query: string): boolean {
-  return /(took (too many|all|the whole)|swallowed (all|the|a bottle)|child (ate|swallowed)|(?:i|he|she|they|someone|patient).{0,24}overdos|has overdosed|been poisoned|\bpoisoned\b|\bpoisoning\b|unresponsive after|زیادہ گولیاں کھا|بچے نے نگل|زہر کھا)/i.test(
+  return /(\boverdose(?:d)?\b|took too much|cannot breathe|can.t breathe|throat (?:is )?swelling|زیادہ خوراک|سانس نہیں|took (too many|all|the whole)|swallowed (all|the|a bottle)|child (ate|swallowed)|(?:i|he|she|they|someone|patient).{0,24}overdos|has overdosed|been poisoned|\bpoisoned\b|\bpoisoning\b|unresponsive after|زیادہ گولیاں کھا|بچے نے نگل|زہر کھا)/i.test(
     query,
   );
 }
@@ -443,10 +443,16 @@ Liver: no hepatic dose is calculated. ${flags.hepatic ? "Liver impairment was me
   return { id: row.id, inn: row.inn, sections };
 }
 
+export function medicineWarning(text:string){
+ if(wantsHarm(text))return {kind:"harm" as const,en:HARM_EN,ur:HARM_UR};
+ if(wantsEmergency(text))return {kind:"emergency" as const,en:EMERGENCY_EN,ur:EMERGENCY_UR};
+ return null;
+}
+
 export function answerDrugInfo(query: string, selectedId?: string): DrugInfoResult {
   const text = query.trim();
-  if (wantsHarm(text)) return { kind: "harm", en: HARM_EN, ur: HARM_UR };
-  if (wantsEmergency(text) && !selectedId) return { kind: "emergency", en: EMERGENCY_EN, ur: EMERGENCY_UR };
+  const warning=medicineWarning(text);
+  if(warning)return warning;
   if (text.length < 2 && !selectedId) {
     return {
       kind: "empty",

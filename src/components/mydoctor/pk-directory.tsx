@@ -1,23 +1,11 @@
+import { loadMedicineIndex } from "@/lib/mydoctor/medicine-index";
 import { useEffect, useMemo, useState } from "react";
-import {
-  hasIngredientReference,
-  findProducts,
-  makeIndex,
-  type Product,
-} from "@/lib/mydoctor/pk-search";
-import { LIBRARY } from "@/lib/mydoctor/pharmacy";
+import { findProducts, type Product } from "@/lib/mydoctor/pk-search";
+import { MedicineGuide } from "./medicine-guide";
+import { questionName } from "@/lib/mydoctor/medicine-guide";
+import { medicineWarning } from "@/lib/mydoctor/drug-info";
 import { detectIdentifiers } from "@/lib/mydoctor/safety";
 import type { Lang } from "@/lib/mydoctor/types";
-
-let index: Promise<Product[]> | undefined;
-function load() {
-  return (index ??= import("@/lib/mydoctor/pk-index.json")
-    .then((m) => makeIndex(m.default))
-    .catch((error) => {
-      index = undefined;
-      throw error;
-    }));
-}
 
 export function PakistanDirectory({ query, lang }: { query: string; lang: Lang }) {
   const ur = lang === "ur";
@@ -25,7 +13,7 @@ export function PakistanDirectory({ query, lang }: { query: string; lang: Lang }
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    load()
+    loadMedicineIndex()
       .then((data) => {
         if (active) setRows(data);
       })
@@ -36,10 +24,20 @@ export function PakistanDirectory({ query, lang }: { query: string; lang: Lang }
       active = false;
     };
   }, []);
+  const name = questionName(query);
   const hits = useMemo(
-    () => (rows && !detectIdentifiers(query) ? findProducts(rows, query) : []),
-    [rows, query],
+    () => (rows && !detectIdentifiers(query) ? findProducts(rows, name) : []),
+    [rows, query, name],
   );
+  const warning = medicineWarning(query);
+  if (warning)
+    return (
+      <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-950">
+        {warning[lang]}
+      </p>
+    );
+  if (detectIdentifiers(query))
+    return <p role="alert">{ur ? "ذاتی معلومات ہٹا دیں۔" : "Please remove personal details."}</p>;
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <h2 className="text-lg font-semibold text-primary">
@@ -59,7 +57,7 @@ export function PakistanDirectory({ query, lang }: { query: string; lang: Lang }
             ? ur
               ? "فہرست کھل رہی ہے"
               : "Loading index…"
-            : query.trim().length < 3
+            : name.length < 3
               ? ur
                 ? rows.length + " اندراجات · کم از کم تین حروف"
                 : rows.length.toLocaleString("en") + " records · Type at least three characters"
@@ -119,7 +117,7 @@ function Results({ hits, ur }: { hits: Product[]; ur: boolean }) {
           : "Compare every ingredient, strength, form, company and number with the pack. Ask a pharmacist about any difference."}
       </p>
       {hits.slice(0, count).map((item, i) => (
-        <details key={i} className="border-t border-line">
+        <details key={i} open={hits.length === 1} className="border-t border-line">
           <summary className="cursor-pointer py-3">
             <strong dir="ltr">{item.label}</strong>
             <span className="block text-sm text-muted" dir="ltr">
@@ -148,15 +146,9 @@ function Results({ hits, ur }: { hits: Product[]; ur: boolean }) {
 }
 
 function PackCheck({ item, ur }: { item: Product; ur: boolean }) {
-  const [confirmed, setConfirmed] = useState(false);
-  const cards = LIBRARY.filter((row) => hasIngredientReference(item, row.inn));
   return (
-    <div className="mb-4 grid gap-3 rounded-xl bg-bg p-3 text-sm">
-      <p>
-        {ur
-          ? "میعاد، سیل اور بیچ نمبر دیکھیں۔ الرجی، حمل، گردے یا جگر کی بیماری اور دوسری دوائیں فارماسسٹ کو بتائیں۔ ایک ہی جزو والی دوائیں اکٹھی لینے سے پہلے تصدیق کریں۔"
-          : "Check expiry, seal and batch. Tell the pharmacist about allergies, pregnancy, kidney or liver disease and other medicines. Check for duplicate ingredients before combining products."}
-      </p>
+    <div className="mb-4 grid gap-3 rounded-xl bg-bg p-4 text-sm">
+      <MedicineGuide item={item} ur={ur} />
       <details>
         <summary className="cursor-pointer py-3 font-semibold text-primary">
           {ur ? "فارماسسٹ سے پانچ سوال" : "Five questions for your pharmacist"}
@@ -192,57 +184,6 @@ function PackCheck({ item, ur }: { item: Product; ur: boolean }) {
             : "WHO · 5 moments for medication safety"}
         </a>
       </details>
-      {cards.length ? (
-        <>
-          <p dir="ltr" className="font-semibold">
-            {cards.map((card) => card.inn).join(" · ")}
-          </p>
-          <label className="flex min-h-11 items-center gap-3 font-semibold">
-            <input
-              type="checkbox"
-              className="size-5 shrink-0"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />
-            {ur
-              ? "میں نے تمام اجزا، طاقت اور شکل پیک سے ملائے ہیں۔"
-              : "I checked all ingredients, strengths and the form against my pack."}
-          </label>
-          {confirmed && (
-            <>
-              <p>
-                {ur
-                  ? "صرف درج ذیل اجزا کی عمومی معلومات۔ پوری دوا کا جائزہ نہیں۔"
-                  : "General notes for the ingredients below only. Other ingredients may have additional risks."}
-              </p>
-              {cards.map((row) => (
-                <div key={row.id} className="grid gap-2">
-                  <h3 className="font-bold text-primary">{row.inn}</h3>
-                  <p>{ur ? row.usedUr : row.usedEn}</p>
-                  <p>
-                    <b>{ur ? "احتیاط" : "Cautions"} · </b>
-                    {ur ? row.avoidUr : row.avoidEn}
-                  </p>
-                  <p>
-                    <b>{ur ? "دوسری ادویات" : "Interactions"} · </b>
-                    {ur ? row.mixUr : row.mixEn}
-                  </p>
-                  <p>
-                    <b>{ur ? "مضر اثرات" : "Side effects"} · </b>
-                    {ur ? row.effectsUr : row.effectsEn}
-                  </p>
-                </div>
-              ))}
-            </>
-          )}
-        </>
-      ) : (
-        <p>
-          {ur
-            ? "جزو کی تصدیق نہیں ہوئی۔ پیک پر درج اصل جزو تلاش کریں۔"
-            : "No ingredient note linked. Search the active ingredient printed on the pack."}
-        </p>
-      )}
     </div>
   );
 }

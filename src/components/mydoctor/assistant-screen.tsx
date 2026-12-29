@@ -1,3 +1,5 @@
+import { PakistanDirectory } from "./pk-directory";
+import { hasLocalMedicine } from "@/lib/mydoctor/medicine-index";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useClinic } from "@/lib/mydoctor/store";
@@ -26,6 +28,11 @@ export function AssistantScreen() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [warnId, setWarnId] = useState(false);
+  const [packQuery,setPackQuery]=useState("");
+  const packRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(packQuery)packRef.current?.focus();
+  },[packQuery]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,11 +56,17 @@ export function AssistantScreen() {
       return;
     }
     setWarnId(false);
+    setBusy(true);
+    if((isStaticPages() && specialty==="pharmacy") || await hasLocalMedicine(text)){
+      setPackQuery(text);
+      setBusy(false);
+      return;
+    }
+    setPackQuery("");
     const userMsg: ChatMessage = { role: "user", content: text, timestamp: Date.now() };
     const next = [...messages, userMsg];
     setMessages(next);
     setInput("");
-    setBusy(true);
     try {
       const result = await askClinicalReference({ data: { question: text, language: lang } });
       const assistantMsg: ChatMessage = {
@@ -147,7 +160,7 @@ export function AssistantScreen() {
           <span className="font-semibold">{lang === "ur" ? "اسپیشلٹی" : "Specialty"}</span>
           <select
             value={specialty}
-            onChange={(e) => setSpecialty(e.target.value)}
+            onChange={(e) => {setPackQuery("");setSpecialty(e.target.value)}}
             className="min-h-11 rounded-xl border border-line bg-surface px-3"
           >
             {SPECIALTY_ASSISTANTS.map((s) => (
@@ -211,6 +224,7 @@ export function AssistantScreen() {
         <div ref={bottomRef} />
       </div>
 
+      {packQuery && <div tabIndex={-1} ref={packRef}><PakistanDirectory lang={lang} query={packQuery}/></div>}
       {warnId && (
         <p className="rounded-lg border border-accent bg-accent/10 p-3 text-sm text-accent">
           {lang === "ur"
@@ -221,8 +235,9 @@ export function AssistantScreen() {
 
       <div className="flex flex-col gap-2">
         <textarea
+          readOnly={busy}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {setPackQuery("");setInput(e.target.value)}}
           placeholder={lang === "ur" ? "سوال لکھیں…" : "Type a question…"}
           rows={3}
           className="min-h-20 rounded-xl border border-line bg-surface px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -237,7 +252,7 @@ export function AssistantScreen() {
           <Button onClick={() => void send()} disabled={busy || !input.trim()}>
             {busy ? (lang === "ur" ? "ذرائع کی جانچ…" : "Checking sources…") : lang === "ur" ? "بھیجیں" : "Send"}
           </Button>
-          <Button variant="outline" onClick={() => { clearChatHistory(); setMessages([]); }}>
+          <Button variant="outline" onClick={() => { clearChatHistory(); setPackQuery(""); setInput(""); setMessages([]); }}>
             {lang === "ur" ? "صاف کریں" : "Clear"}
           </Button>
           <Button variant="outline" onClick={exportHistory}>

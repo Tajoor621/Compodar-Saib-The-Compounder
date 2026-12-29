@@ -1,4 +1,9 @@
 const aliases: Record<string, string> = {
+  مسکوریکس: "muscorex",
+  مسکورکس: "muscorex",
+  تھیوکولچیکوسائیڈ: "thiocolchicoside",
+  پیروسیل: "perocell",
+  ڈیو: "duo",
   پینادول: "panadol",
   رائزک: "risek",
   آگمنٹین: "augmentin",
@@ -68,5 +73,30 @@ export function hasIngredientReference(product: Product, inn: string) {
     if (name === "amoxicillin") return false;
     if (name === "co-amoxiclav") return true;
   }
+  if (name === "co-trimoxazole")
+    return (
+      (tokens.includes("sulfamethoxazole") || tokens.includes("sulphamethoxazole")) &&
+      tokens.includes("trimethoprim")
+    );
+  if (name === "budesonide with formoterol")
+    return tokens.includes("budesonide") && tokens.includes("formoterol");
+  if (name === "paracetamol" && tokens.includes("acetaminophen")) return true;
+  if (name === "aciclovir" && tokens.includes("acyclovir")) return true;
+  if (name === "salbutamol" && tokens.includes("albuterol")) return true;
+  if (
+    [
+      "folic acid",
+      "sodium valproate",
+      "ferrous sulfate",
+      "tranexamic acid",
+      "zinc sulfate",
+      "mefenamic acid",
+      "hyoscine butylbromide",
+      "oral rehydration salts",
+    ].includes(name)
+  )
+    return (" " + tokens.join(" ").replace(/sulphate/g, "sulfate") + " ").includes(
+      " " + name + " ",
+    );
   return /^[a-z]{5,}$/.test(name) && tokens.includes(name);
 }

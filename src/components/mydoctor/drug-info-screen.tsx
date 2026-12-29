@@ -30,13 +30,13 @@ export function DrugInfoScreen() {
       <div className="flex flex-col gap-2">
         <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-primary">
           <FlaskConical className="size-4" aria-hidden="true" />
-          {ur ? "لائسنس یافتہ کلینیشنز" : "For licensed clinicians"}
+          {ur ? "دوا کی رہنمائی" : "Medicine guide"}
         </p>
-        <h1 className="text-3xl font-semibold leading-tight">{ur ? "کلینیکل دوائی معلومات" : "Clinical drug information"}</h1>
+        <h1 className="text-3xl font-semibold leading-tight">{ur ? "اپنی دوا سمجھیں" : "Understand your medicine"}</h1>
         <p className="text-muted">
           {ur
-            ? "ہر دوا کا الگ مکمل جواب۔ نام دو مصنوعات کا ہو تو پہلے پوچھا جائے گا۔ یہ نسخہ نہیں۔"
-            : "Each medicine gets its own complete answer. If a name could be two products, you are asked which one first. Not a prescription."}
+            ? "اپنا صحیح پیک منتخب کریں اور جانیں یہ کس کام آتا ہے اور کیا احتیاط ضروری ہے۔"
+            : "Find your exact pack to learn what it may help with and what to check before use."}
         </p>
       </div>
 
@@ -81,8 +81,6 @@ export function DrugInfoScreen() {
       ) : null}
 
       {result && result.kind !== "harm" && result.kind !== "emergency" && <PakistanDirectory query={submitted} lang={lang} />}
-      {result?.kind === "empty" ? <p className="rounded-xl border border-line bg-surface p-4 text-sm">{ur ? result.ur : result.en}</p> : null}
-
       {result?.kind === "ask" ? (
         <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
           <p className="text-sm">{ur ? result.ur : result.en}</p>
